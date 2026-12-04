@@ -1,0 +1,243 @@
+
+#declare cm
+#declare sys
+#declare pen
+#declare box
+#declare crate
+#declare tent
+#declare sun
+#declare world
+
+// Sys: metodos estaticos de bajo nivel. Dejan el resultado en el campo sys.result
+$Sys:class {
+    cm.addStatic(next)
+    cm.addStatic(add)
+    cm.addStatic(rule)
+    cm.addStatic(put)
+    cm.addStatic(get)
+    cm.addStatic(send)
+    cm.addStatic(plot)
+    cm.addStatic(frame)
+}
+$Sys.next  { [run]{ <**>calc{<*>arg1 $arg2 [=]} }                [run]{ <..>[_sys.]result {<*>calc} } }
+$Sys.add   { [run]{ <**>calc{<*>arg1 [+] $arg2 [=]} }            [run]{ <..>[_sys.]result {<*>calc} } }
+$Sys.rule  { [run]{ <**>calc{<**>$arg1 $arg2 $arg3} }          [run]{ <*>calc } }
+$Sys.put   { [run]{ <..>$arg1 $arg2 [.] {<*>arg3} } }
+$Sys.get   { [run]{ <**>calc{<*>arg1 $arg2 [.]} }                [run]{ <..>[_sys.]result {<*>calc} } }
+$Sys.send  { [run]{ <**>calc{<*>arg1 [.] $arg2 [(] <*>closeargs} } [run]{ <*>calc } }
+$Sys.plot  { [run]{ <**>px{<*>arg1 [|] $arg2 [|] $arg3} } }
+$Sys.frame { [run]{ <**>fr{<*>arg1} } }
+
+// Pen: dibuja puntos relativos a su origen
+$Pen:class {
+    cm.addProperty(ox)
+    cm.addProperty(oy)
+    cm.addProperty(color)
+    cm.addProperty(ddx)
+    cm.addProperty(ddy)
+    cm.addProperty(tx)
+    cm.addProperty(ty)
+    cm.addMethod(at)
+    cm.addMethod(dot)
+}
+$Pen.at {
+    this.set_ox($arg1)
+    this.set_oy($arg2)
+}
+$Pen.dot {
+    this.set_ddx($arg1)
+    this.set_ddy($arg2)
+    sys.add(this.ox, this.ddx)
+    this.set_tx(sys.result)
+    sys.add(this.oy, this.ddy)
+    this.set_ty(sys.result)
+    sys.plot(this.tx, this.ty, this.color)
+}
+
+// Sprite: clase base con posicion, direccion y color. Cada subclase define su draw
+$Sprite:class {
+    cm.addProperty(x)
+    cm.addProperty(y)
+    cm.addProperty(dx)
+    cm.addProperty(dy)
+    cm.addProperty(paint)
+    cm.addMethod(init)
+    cm.addMethod(step)
+    cm.addMethod(prepare)
+}
+$Sprite.init {
+    this.set_x($arg1)
+    this.set_y($arg2)
+    this.set_dx($arg3)
+    this.set_dy($arg4)
+    this.set_paint($arg5)
+}
+$Sprite.step {
+    sys.next(this.x, this.dx)
+    this.set_x(sys.result)
+    sys.next(this.y, this.dy)
+    this.set_y(sys.result)
+    sys.rule(edge:, this.x, this.dx)
+    sys.rule(edge:, this.y, this.dy)
+}
+$Sprite.prepare {
+    pen.at(this.x, this.y)
+    pen.set_color(this.paint)
+}
+
+// Rebote: solo existen las reglas de los bordes y el resto queda como texto sin efecto
+$edge:33R { this.set_dx(L) }
+$edge:0L  { this.set_dx(R) }
+$edge:19D { this.set_dy(U) }
+$edge:0U  { this.set_dy(D) }
+
+// Subclases: cada una hereda de Sprite y dibuja su forma
+$Square:class {
+    cm.extend(Sprite)
+    cm.addMethod(draw)
+}
+$Square.draw {
+    this.prepare()
+    pen.dot(0, 0)
+    pen.dot(0, 4)
+    pen.dot(1, 0)
+    pen.dot(1, 4)
+    pen.dot(2, 0)
+    pen.dot(2, 4)
+    pen.dot(3, 0)
+    pen.dot(3, 4)
+    pen.dot(4, 0)
+    pen.dot(4, 4)
+    pen.dot(0, 1)
+    pen.dot(4, 1)
+    pen.dot(0, 2)
+    pen.dot(4, 2)
+    pen.dot(0, 3)
+    pen.dot(4, 3)
+}
+
+$Triangle:class {
+    cm.extend(Sprite)
+    cm.addMethod(draw)
+}
+$Triangle.draw {
+    this.prepare()
+    pen.dot(3, 0)
+    pen.dot(2, 1)
+    pen.dot(4, 1)
+    pen.dot(1, 2)
+    pen.dot(5, 2)
+    pen.dot(0, 3)
+    pen.dot(1, 3)
+    pen.dot(2, 3)
+    pen.dot(3, 3)
+    pen.dot(4, 3)
+    pen.dot(5, 3)
+    pen.dot(6, 3)
+}
+
+$Cross:class {
+    cm.extend(Sprite)
+    cm.addMethod(draw)
+}
+$Cross.draw {
+    this.prepare()
+    pen.dot(2, 0)
+    pen.dot(2, 1)
+    pen.dot(2, 2)
+    pen.dot(2, 3)
+    pen.dot(2, 4)
+    pen.dot(0, 2)
+    pen.dot(1, 2)
+    pen.dot(3, 2)
+    pen.dot(4, 2)
+}
+
+// World: guarda las figuras y en cada cuadro las recorre llamando draw y step
+$World:class {
+    cm.addProperty(n)
+    cm.addProperty(going)
+    cm.addProperty(count)
+    cm.addProperty(idx)
+    cm.addProperty(msg)
+    cm.addProperty(tmp)
+    cm.addMethod(init)
+    cm.addMethod(add)
+    cm.addMethod(forEach)
+    cm.addMethod(visit)
+    cm.addMethod(tick)
+    cm.addMethod(run)
+}
+$World.init {
+    this.set_n(0)
+    this.set_going(yes)
+    this.set_count(0)
+}
+$World.add {
+    this.set_tmp($arg1)
+    sys.put(item:, this.count, this.tmp)
+    sys.put(more:, this.count, yes)
+    sys.next(this.count, R)
+    this.set_count(sys.result)
+}
+$World.forEach {
+    this.set_msg($arg1)
+    this.set_idx(0)
+    this.visit()
+}
+$World.visit {
+    sys.get(more:, this.idx)
+    sys.rule(each:, sys.result, )
+}
+$each:yes {
+    sys.get(item:, this.idx)
+    sys.send(sys.result, this.msg)
+    sys.next(this.idx, R)
+    this.set_idx(sys.result)
+    this.visit()
+}
+$World.tick {
+    sys.frame(this.n)
+    this.forEach(draw)
+    this.forEach(step)
+    sys.next(this.n, R)
+    this.set_n(sys.result)
+    sys.rule(stop:, this.n, )
+}
+$World.run {
+    this.tick()
+    sys.rule(loop:, this.going, )
+}
+$stop:40 { this.set_going(no) }
+$loop:yes { this.run() }
+
+$main {
+    var cm = new ClassMaker
+    cm.createClass(Sys)
+    cm.createClass(Pen)
+    cm.createClass(Square)
+    cm.createClass(Triangle)
+    cm.createClass(Cross)
+    cm.createClass(World)
+
+    var sys = new Sys
+    var pen = new Pen
+    var box = new Square
+    var crate = new Square
+    var tent = new Triangle
+    var sun = new Cross
+    box.init(3, 2, R, D, red)
+    crate.init(20, 10, L, D, blue)
+    tent.init(10, 15, R, U, orange)
+    sun.init(30, 4, L, U, yellow)
+
+    var world = new World
+    world.init()
+    world.add(box)
+    world.add(crate)
+    world.add(tent)
+    world.add(sun)
+    world.run()
+}
+
+[run]{ $main }
