@@ -66,6 +66,16 @@ public class HumoInterpreter
 
 ---
 
+## Example: object-oriented sprites
+
+Humo has no built-in notion of classes or objects, yet a small runtime written in Humo itself provides a Java-like syntax: classes, properties, methods, inheritance (`cm.extend`), `this` and argument lists (`obj.method ({a}, {b})`).
+
+[`humo/tests/t2/humo-sprites.humo`](humo/tests/t2/humo-sprites.humo) uses it to define a `Sprite` base class with `Square`, `Triangle` and `Cross` subclasses, plus a `World` that moves them and makes them bounce off the edges. Every pixel below was produced by running the program:
+
+<img src="humo-sprites.gif" alt="Humo sprites animation" title="humo-sprites.humo running" />
+
+---
+
 ## Turing Completeness
 Humo has been empirically proven to be Turing Complete.
 
