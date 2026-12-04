@@ -1,0 +1,321 @@
+[comm{[com}ent]{ment]}
+[comment] {------------------------------------------------------------ Begin Humo Runtime ------------------------------------------------------------}
+[te{[t}mp]{emp]}
+[exec]{[run]}
+[run]{[temp]}
+
+[vari{[var}able]{iable]}
+[exec{[exe}ute]{cute]}
+
+#class{$new}
+=new{$new}
+#this.{[execute]<*>instance:name.}
+#method:{#this.}
+#property:{#this.}
+#property->{[variable]$instance:name.}
+
+[v]{<**>}
+<--{<-}
+<->{@}
+<**{<*}
+<*>{$}
+<..{<.}
+<.>{}
+
+@[{[}
+@a{a}
+@b{b}
+@e{e}
+@t{t}
+@v{v}
+@u{u}
+@r{r}
+@${$}
+
+ [_]{_}
+ [.]{.}
+
+
+ #begin-construction {
+        [run]{<-->[@vari{<*}<-->a@ble]{>}}
+        [run]{<-->[@exec{}<-->u@te]{$}}
+        [run]{<-->@[cre{}<-->@ate]{}}
+}
+#end-construction {
+        [run]{<***>instance:name{<****>instance:name}}
+        [run]{<-->[@vari{[var}<-->a@ble]{iable]}}
+        [run]{<-->[@exec{[exe}<-->u@te]{cute]}}
+        [run]{<-->@[cre{@[cr}<-->@ate]{<-->e@ate]}}
+}
+
+[comment] {------------------------------------------------------------ End Humo Runtime ------------------------------------------------------------}
+
+[comment] {----------- Auto-args mechanism -----------}
+
+[comment] {Inc lookup table 0..15 (extend if needed)}
+0.inc{1} 1.inc{2} 2.inc{3}  3.inc{4}  4.inc{5}   5.inc{6}   6.inc{7}   7.inc{8}
+8.inc{9} 9.inc{10} 10.inc{11} 11.inc{12} 12.inc{13} 13.inc{14} 14.inc{15} 15.inc{16}
+
+$currentArg{0}
+$readArg{0}
+$parg{<**>narg}
+[comment] {argumentos pendientes de la proxima llamada, narg 1 a 6. Se copian a arg 1 a 6 al llamar}
+$narg1{}
+$narg2{}
+$narg3{}
+$narg4{}
+$narg5{}
+$narg6{}
+
+[comment] {pila de llamadas en construccion: permite llamadas dentro de los argumentos}
+$adep{0}
+[zc] {<**>zc:}
+[zn] {<**>zn:}
+[z1] {<**>z1:}
+[z2] {<**>z2:}
+[z3] {<**>z3:}
+[z4] {<**>z4:}
+[z5] {<**>z5:}
+[z6] {<**>z6:}
+
+
+var{$dovar}
+$dovar{<***>instance:name}
+
+[run]{$reset-args{<**>currentArg{0}}}
+
+[run]{$plusarg{
+    <**>tempS{<**>currentArg.inc}
+    <**>currentArg{<*>tempS}
+    <*>parg $currentArg
+}}
+[run]{<*>set_next_arg{<*>plusarg}}
+[run]{,{<...>$plusarg}}
+
+[run]{ init-args { [run]{<***>apush} [run]{<***>reset-args} <****>callee } }
+[run]{ end-args {  <***>set_next_arg } }
+
+[run]{){<**>closeargs}}
+
+$apush {
+    <**>axn{<*>adep .inc} <**>adep{<*>axn}
+    <..>[zc] $adep [.] {<**>callee}
+    <..>[zn] $adep [.] {<**>currentArg}
+    <..>[z1] $adep [.] {<**>narg1}
+    <..>[z2] $adep [.] {<**>narg2}
+    <..>[z3] $adep [.] {<**>narg3}
+    <..>[z4] $adep [.] {<**>narg4}
+    <..>[z5] $adep [.] {<**>narg5}
+    <..>[z6] $adep [.] {<**>narg6}
+}
+$apop {
+    <**>axv{<..>[zc] $adep [.]} <**>callee{<*>axv}
+    <**>axv{<..>[zn] $adep [.]} <**>currentArg{<*>axv}
+    <**>axv{<..>[z1] $adep [.]} <**>narg1{<*>axv}
+    <**>axv{<..>[z2] $adep [.]} <**>narg2{<*>axv}
+    <**>axv{<..>[z3] $adep [.]} <**>narg3{<*>axv}
+    <**>axv{<..>[z4] $adep [.]} <**>narg4{<*>axv}
+    <**>axv{<..>[z5] $adep [.]} <**>narg5{<*>axv}
+    <**>axv{<..>[z6] $adep [.]} <**>narg6{<*>axv}
+    <**>axn{<*>adep .dec} <**>adep{<*>axn}
+}
+$argcopy {
+    <**>ta1{<*>narg1}
+    <**>ta2{<*>narg2}
+    <**>ta3{<*>narg3}
+    <**>ta4{<*>narg4}
+    <**>ta5{<*>narg5}
+    <**>ta6{<*>narg6}
+    <**>arg1{<*>ta1}
+    <**>arg2{<*>ta2}
+    <**>arg3{<*>ta3}
+    <**>arg4{<*>ta4}
+    <**>arg5{<*>ta5}
+    <**>arg6{<*>ta6}
+}
+
+[run]{$closeargs{
+    [run]{ <**>AAA { <*>callee _} }
+    [run]{ <*>argcopy }
+    [run]{ <*>apop }
+    [run]{ <**>BBB { <*>AAA} }
+}}
+
+[comment] {flecha obj.metodo dentro de un cuerpo: al definir queda escapado sin disparar y al ejecutar el escape desaparece y dispara}
+    - {<...}
+    [:class] {:class}
+
+    #method-code {
+            <****>
+    }
+
+[comment] {tablas inc y dec para la profundidad de llamadas}
+16.inc{17} 17.inc{18} 18.inc{19} 19.inc{20} 20.inc{21} 21.inc{22} 22.inc{23} 23.inc{24} 24.inc{25} 25.inc{26} 26.inc{27} 27.inc{28} 28.inc{29} 29.inc{30} 30.inc{31} 31.inc{32} 32.inc{33} 33.inc{34} 34.inc{35} 35.inc{36} 36.inc{37} 37.inc{38} 38.inc{39} 39.inc{40} 40.inc{41} 41.inc{42} 42.inc{43} 43.inc{44} 44.inc{45} 45.inc{46} 46.inc{47} 47.inc{48} 48.inc{49} 49.inc{50} 50.inc{51} 51.inc{52} 52.inc{53} 53.inc{54} 54.inc{55} 55.inc{56} 56.inc{57} 57.inc{58} 58.inc{59} 59.inc{60} 60.inc{61} 61.inc{62} 62.inc{63} 63.inc{64} 64.inc{65} 65.inc{66} 66.inc{67} 67.inc{68} 68.inc{69} 69.inc{70} 70.inc{71} 71.inc{72} 72.inc{73} 73.inc{74} 74.inc{75} 75.inc{76} 76.inc{77} 77.inc{78} 78.inc{79} 79.inc{80} 80.inc{81} 81.inc{82} 82.inc{83} 83.inc{84} 84.inc{85} 85.inc{86} 86.inc{87} 87.inc{88} 88.inc{89} 89.inc{90} 90.inc{91} 91.inc{92} 92.inc{93} 93.inc{94} 94.inc{95} 95.inc{96} 96.inc{97} 97.inc{98} 98.inc{99} 99.inc{100} 100.inc{101} 101.inc{102} 102.inc{103} 103.inc{104} 104.inc{105} 105.inc{106} 106.inc{107} 107.inc{108} 108.inc{109} 109.inc{110} 110.inc{111} 111.inc{112} 112.inc{113} 113.inc{114} 114.inc{115} 115.inc{116} 116.inc{117} 117.inc{118} 118.inc{119} 119.inc{120} 120.inc{121} 121.inc{122} 122.inc{123} 123.inc{124} 124.inc{125} 125.inc{126} 126.inc{127} 127.inc{128} 128.inc{129} 129.inc{130} 130.inc{131} 131.inc{132} 132.inc{133} 133.inc{134} 134.inc{135} 135.inc{136} 136.inc{137} 137.inc{138} 138.inc{139} 139.inc{140} 140.inc{141} 141.inc{142} 142.inc{143} 143.inc{144} 144.inc{145} 145.inc{146} 146.inc{147} 147.inc{148} 148.inc{149} 149.inc{150} 150.inc{151} 151.inc{152} 152.inc{153} 153.inc{154} 154.inc{155} 155.inc{156} 156.inc{157} 157.inc{158} 158.inc{159} 159.inc{160} 160.inc{161} 161.inc{162} 162.inc{163} 163.inc{164} 164.inc{165} 165.inc{166} 166.inc{167} 167.inc{168} 168.inc{169} 169.inc{170} 170.inc{171} 171.inc{172} 172.inc{173} 173.inc{174} 174.inc{175} 175.inc{176} 176.inc{177} 177.inc{178} 178.inc{179} 179.inc{180} 180.inc{181} 181.inc{182} 182.inc{183} 183.inc{184} 184.inc{185} 185.inc{186} 186.inc{187} 187.inc{188} 188.inc{189} 189.inc{190} 190.inc{191} 191.inc{192} 192.inc{193} 193.inc{194} 194.inc{195} 195.inc{196} 196.inc{197} 197.inc{198} 198.inc{199} 199.inc{200}
+1.dec{0} 2.dec{1} 3.dec{2} 4.dec{3} 5.dec{4} 6.dec{5} 7.dec{6} 8.dec{7} 9.dec{8} 10.dec{9} 11.dec{10} 12.dec{11} 13.dec{12} 14.dec{13} 15.dec{14} 16.dec{15} 17.dec{16} 18.dec{17} 19.dec{18} 20.dec{19} 21.dec{20} 22.dec{21} 23.dec{22} 24.dec{23} 25.dec{24} 26.dec{25} 27.dec{26} 28.dec{27} 29.dec{28} 30.dec{29} 31.dec{30} 32.dec{31} 33.dec{32} 34.dec{33} 35.dec{34} 36.dec{35} 37.dec{36} 38.dec{37} 39.dec{38} 40.dec{39} 41.dec{40} 42.dec{41} 43.dec{42} 44.dec{43} 45.dec{44} 46.dec{45} 47.dec{46} 48.dec{47} 49.dec{48} 50.dec{49} 51.dec{50} 52.dec{51} 53.dec{52} 54.dec{53} 55.dec{54} 56.dec{55} 57.dec{56} 58.dec{57} 59.dec{58} 60.dec{59} 61.dec{60} 62.dec{61} 63.dec{62} 64.dec{63} 65.dec{64} 66.dec{65} 67.dec{66} 68.dec{67} 69.dec{68} 70.dec{69} 71.dec{70} 72.dec{71} 73.dec{72} 74.dec{73} 75.dec{74} 76.dec{75} 77.dec{76} 78.dec{77} 79.dec{78} 80.dec{79} 81.dec{80} 82.dec{81} 83.dec{82} 84.dec{83} 85.dec{84} 86.dec{85} 87.dec{86} 88.dec{87} 89.dec{88} 90.dec{89} 91.dec{90} 92.dec{91} 93.dec{92} 94.dec{93} 95.dec{94} 96.dec{95} 97.dec{96} 98.dec{97} 99.dec{98} 100.dec{99} 101.dec{100} 102.dec{101} 103.dec{102} 104.dec{103} 105.dec{104} 106.dec{105} 107.dec{106} 108.dec{107} 109.dec{108} 110.dec{109} 111.dec{110} 112.dec{111} 113.dec{112} 114.dec{113} 115.dec{114} 116.dec{115} 117.dec{116} 118.dec{117} 119.dec{118} 120.dec{119} 121.dec{120} 122.dec{121} 123.dec{122} 124.dec{123} 125.dec{124} 126.dec{125} 127.dec{126} 128.dec{127} 129.dec{128} 130.dec{129} 131.dec{130} 132.dec{131} 133.dec{132} 134.dec{133} 135.dec{134} 136.dec{135} 137.dec{136} 138.dec{137} 139.dec{138} 140.dec{139} 141.dec{140} 142.dec{141} 143.dec{142} 144.dec{143} 145.dec{144} 146.dec{145} 147.dec{146} 148.dec{147} 149.dec{148} 150.dec{149} 151.dec{150} 152.dec{151} 153.dec{152} 154.dec{153} 155.dec{154} 156.dec{155} 157.dec{156} 158.dec{157} 159.dec{158} 160.dec{159} 161.dec{160} 162.dec{161} 163.dec{162} 164.dec{163} 165.dec{164} 166.dec{165} 167.dec{166} 168.dec{167} 169.dec{168} 170.dec{169} 171.dec{170} 172.dec{171} 173.dec{172} 174.dec{173} 175.dec{174} 176.dec{175} 177.dec{176} 178.dec{177} 179.dec{178} 180.dec{179} 181.dec{180} 182.dec{181} 183.dec{182} 184.dec{183} 185.dec{184} 186.dec{185} 187.dec{186} 188.dec{187} 189.dec{188} 190.dec{189} 191.dec{190} 192.dec{191} 193.dec{192} 194.dec{193} 195.dec{194} 196.dec{195} 197.dec{196} 198.dec{197} 199.dec{198} 200.dec{199}
+
+[comment] {declaracion de instancias: el alias nombre deja escapado nombre_interno para llamar sin flecha}
+    #declare {<**>objname}
+    ;{<*>objname{[esc2][_]$objname}}
+    [esc2] {<....>}
+
+[comment] {contexto de instancia: self y la clase actual se guardan en una pila por profundidad}
+    $self {none}
+    $curcls {none}
+    $dep {0}
+    [prevref] {<**>prev:}
+    [prevcref] {<**>prevc:}
+    [:bind] {:bind}
+    [:b:] {:b:}
+    [_this.] {_this.}
+    [qthis] {<...>[_this.]}
+    [selfdot] {<**>self [.]}
+    [set_] {set_}
+    [enter] {<**>enter}
+    [leave] {<**>leave}
+    $rebind {<**>bn{<**>$curcls [:bind]} <*>bn}
+    $enter {
+        <**>dn{<*>dep .inc} <**>dep{<*>dn}
+        <..>[prevref] $dep [.] {<*>self}
+        <..>[prevcref] $dep [.] {<*>curcls}
+        <**>self{<*>nself} <**>curcls{<*>ncls}
+        <*>rebind
+    }
+    $leave {
+        <**>pv{<..>[prevref] $dep [.]} <**>self{<*>pv}
+        <**>pv{<..>[prevcref] $dep [.]} <**>curcls{<*>pv}
+        <**>dn{<*>dep .dec} <**>dep{<*>dn}
+        <*>rebind
+    }
+
+    #class ClassMaker {
+        #begin-construction
+        [create]$instance:name [.] addMethod ({
+            init-args{[create]$instance:name [.] addMethod}
+            end-args
+        }
+        [create]$instance:name [.] addMethod _{
+            <***>temp1{[create]<*>instance:name [.] $arg1}
+            [create]<*>instance:name [.] $arg1 ({
+                <..>init-args{[execute]temp1}
+                <..>end-args
+            }
+            [create]<..>[_this.] $arg1 ({
+                <..>init-args{<...>[selfdot] $arg1}
+                <..>end-args
+            }
+            [create]<*>instance:name [.] $arg1 _{
+                <****>nself {<...>$instance:name}
+                <****>ncls {<...>$class:name}
+                <...>[enter] <*>$class:name [.] $arg1 [leave]
+            }
+        }
+        [create]$instance:name [.] addStatic ({
+            init-args{[create]$instance:name [.] addStatic}
+            end-args
+        }
+        [create]$instance:name [.] addStatic _{
+            <***>temp1{[create]<*>instance:name [.] $arg1}
+            [create][create]<*>instance:name [.] $arg1 ({
+                <..>init-args{[execute]temp1}
+                <..>end-args
+            }
+            [create][create]<*>instance:name [.] $arg1 _{
+                <***>$class:name [.] $arg1
+            }
+        }
+        [create]$instance:name [.] addProperty ({
+            init-args{[create]$instance:name [.] addProperty}
+            end-args
+        }
+        [create]$instance:name [.] addProperty _{
+            <***>pname {<...>$arg1}
+            <***>$class:name [.] [set_] $pname {[temp]{<...>[selfdot] $pname {<***>arg1}}}
+            <***>arg1 {<...>[set_] $pname}
+            [create][create]$instance:name [.] addMethod_
+            <*>$class:name [:b:] $pname {<...>[qthis] $pname {<...>[selfdot] $pname} <***>$class:name [:b:] $lastp}
+            <***>lastp {<...>$pname}
+            <***>$class:name [:bind] {<***>$class:name [:b:] $pname}
+        }
+        [create]$instance:name [.] extend ({
+            init-args{[create]$instance:name [.] extend}
+            end-args
+        }
+        [create]$instance:name [.] extend _{
+            <***>parent {<...>$arg1}
+            <***>child {<...>$class:name}
+            <***>$class:name [:b:] [.] {<***>$parent [:bind]}
+            <***>$class:name [:bind] {<***>$class:name [:b:] [.]}
+            <***>class:name {<...>$parent}
+            <***>pc {<***>$parent [:class]}
+            <**>pc {}
+            <***>class:name {<...>$child}
+            <***>lastp {.}
+        }        [create]$instance:name [.] createClass ({
+            init-args{[create]$instance:name [.] createClass}
+            end-args
+        }
+        [create]$instance:name [.] createClass _{
+            [create]<..>#class $arg1 {
+                <...>#begin-construction
+                <**>class:name{<...>$arg1}
+                <****>lastp {.}
+                <***>$arg1 [:class]
+                #end-construction
+            }
+        }
+        #end-construction
+    }
+
+#declare {this};
+
+
+
+
+
+
+[comment] {Tablas: a+b= para dibujar y NR= NL= ND= NU= para mover una celda}
+0+0={0} 0+1={1} 0+2={2} 0+3={3} 0+4={4} 0+5={5} 0+6={6}
+1+0={1} 1+1={2} 1+2={3} 1+3={4} 1+4={5} 1+5={6} 1+6={7}
+2+0={2} 2+1={3} 2+2={4} 2+3={5} 2+4={6} 2+5={7} 2+6={8}
+3+0={3} 3+1={4} 3+2={5} 3+3={6} 3+4={7} 3+5={8} 3+6={9}
+4+0={4} 4+1={5} 4+2={6} 4+3={7} 4+4={8} 4+5={9} 4+6={10}
+5+0={5} 5+1={6} 5+2={7} 5+3={8} 5+4={9} 5+5={10} 5+6={11}
+6+0={6} 6+1={7} 6+2={8} 6+3={9} 6+4={10} 6+5={11} 6+6={12}
+7+0={7} 7+1={8} 7+2={9} 7+3={10} 7+4={11} 7+5={12} 7+6={13}
+8+0={8} 8+1={9} 8+2={10} 8+3={11} 8+4={12} 8+5={13} 8+6={14}
+9+0={9} 9+1={10} 9+2={11} 9+3={12} 9+4={13} 9+5={14} 9+6={15}
+10+0={10} 10+1={11} 10+2={12} 10+3={13} 10+4={14} 10+5={15} 10+6={16}
+11+0={11} 11+1={12} 11+2={13} 11+3={14} 11+4={15} 11+5={16} 11+6={17}
+12+0={12} 12+1={13} 12+2={14} 12+3={15} 12+4={16} 12+5={17} 12+6={18}
+13+0={13} 13+1={14} 13+2={15} 13+3={16} 13+4={17} 13+5={18} 13+6={19}
+14+0={14} 14+1={15} 14+2={16} 14+3={17} 14+4={18} 14+5={19} 14+6={20}
+15+0={15} 15+1={16} 15+2={17} 15+3={18} 15+4={19} 15+5={20} 15+6={21}
+16+0={16} 16+1={17} 16+2={18} 16+3={19} 16+4={20} 16+5={21} 16+6={22}
+17+0={17} 17+1={18} 17+2={19} 17+3={20} 17+4={21} 17+5={22} 17+6={23}
+18+0={18} 18+1={19} 18+2={20} 18+3={21} 18+4={22} 18+5={23} 18+6={24}
+19+0={19} 19+1={20} 19+2={21} 19+3={22} 19+4={23} 19+5={24} 19+6={25}
+20+0={20} 20+1={21} 20+2={22} 20+3={23} 20+4={24} 20+5={25} 20+6={26}
+21+0={21} 21+1={22} 21+2={23} 21+3={24} 21+4={25} 21+5={26} 21+6={27}
+22+0={22} 22+1={23} 22+2={24} 22+3={25} 22+4={26} 22+5={27} 22+6={28}
+23+0={23} 23+1={24} 23+2={25} 23+3={26} 23+4={27} 23+5={28} 23+6={29}
+24+0={24} 24+1={25} 24+2={26} 24+3={27} 24+4={28} 24+5={29} 24+6={30}
+25+0={25} 25+1={26} 25+2={27} 25+3={28} 25+4={29} 25+5={30} 25+6={31}
+26+0={26} 26+1={27} 26+2={28} 26+3={29} 26+4={30} 26+5={31} 26+6={32}
+27+0={27} 27+1={28} 27+2={29} 27+3={30} 27+4={31} 27+5={32} 27+6={33}
+28+0={28} 28+1={29} 28+2={30} 28+3={31} 28+4={32} 28+5={33} 28+6={34}
+29+0={29} 29+1={30} 29+2={31} 29+3={32} 29+4={33} 29+5={34} 29+6={35}
+30+0={30} 30+1={31} 30+2={32} 30+3={33} 30+4={34} 30+5={35} 30+6={36}
+31+0={31} 31+1={32} 31+2={33} 31+3={34} 31+4={35} 31+5={36} 31+6={37}
+32+0={32} 32+1={33} 32+2={34} 32+3={35} 32+4={36} 32+5={37} 32+6={38}
+33+0={33} 33+1={34} 33+2={35} 33+3={36} 33+4={37} 33+5={38} 33+6={39}
+34+0={34} 34+1={35} 34+2={36} 34+3={37} 34+4={38} 34+5={39} 34+6={40}
+35+0={35} 35+1={36} 35+2={37} 35+3={38} 35+4={39} 35+5={40} 35+6={41}
+36+0={36} 36+1={37} 36+2={38} 36+3={39} 36+4={40} 36+5={41} 36+6={42}
+37+0={37} 37+1={38} 37+2={39} 37+3={40} 37+4={41} 37+5={42} 37+6={43}
+38+0={38} 38+1={39} 38+2={40} 38+3={41} 38+4={42} 38+5={43} 38+6={44}
+39+0={39} 39+1={40} 39+2={41} 39+3={42} 39+4={43} 39+5={44} 39+6={45}
+0R={1} 1R={2} 2R={3} 3R={4} 4R={5} 5R={6} 6R={7} 7R={8} 8R={9} 9R={10} 10R={11} 11R={12} 12R={13} 13R={14} 14R={15} 15R={16} 16R={17} 17R={18} 18R={19} 19R={20} 20R={21} 21R={22} 22R={23} 23R={24} 24R={25} 25R={26} 26R={27} 27R={28} 28R={29} 29R={30} 30R={31} 31R={32} 32R={33} 33R={34} 34R={35} 35R={36} 36R={37} 37R={38} 38R={39} 39R={40} 40R={41} 41R={42} 42R={43} 43R={44} 44R={45} 45R={46} 46R={47} 47R={48} 48R={49} 49R={50} 50R={51} 51R={52} 52R={53} 53R={54} 54R={55} 55R={56} 56R={57} 57R={58} 58R={59} 59R={60} 60R={61} 61R={62} 62R={63} 63R={64} 64R={65} 65R={66} 66R={67} 67R={68} 68R={69} 69R={70} 70R={71} 71R={72} 72R={73} 73R={74} 74R={75} 75R={76} 76R={77} 77R={78} 78R={79} 79R={80} 80R={81} 81R={82} 82R={83} 83R={84} 84R={85} 85R={86} 86R={87} 87R={88} 88R={89} 89R={90} 90R={91} 91R={92} 92R={93} 93R={94} 94R={95} 95R={96} 96R={97} 97R={98} 98R={99} 99R={100}
+1L={0} 2L={1} 3L={2} 4L={3} 5L={4} 6L={5} 7L={6} 8L={7} 9L={8} 10L={9} 11L={10} 12L={11} 13L={12} 14L={13} 15L={14} 16L={15} 17L={16} 18L={17} 19L={18} 20L={19} 21L={20} 22L={21} 23L={22} 24L={23} 25L={24} 26L={25} 27L={26} 28L={27} 29L={28} 30L={29} 31L={30} 32L={31} 33L={32} 34L={33} 35L={34} 36L={35} 37L={36} 38L={37} 39L={38}
+0D={1} 1D={2} 2D={3} 3D={4} 4D={5} 5D={6} 6D={7} 7D={8} 8D={9} 9D={10} 10D={11} 11D={12} 12D={13} 13D={14} 14D={15} 15D={16} 16D={17} 17D={18} 18D={19} 19D={20} 20D={21} 21D={22} 22D={23} 23D={24}
+1U={0} 2U={1} 3U={2} 4U={3} 5U={4} 6U={5} 7U={6} 8U={7} 9U={8} 10U={9} 11U={10} 12U={11} 13U={12} 14U={13} 15U={14} 16U={15} 17U={16} 18U={17} 19U={18} 20U={19} 21U={20} 22U={21} 23U={22}
+[+] {+}  [=] {=}  [|] {|}  [(] {(}  [_sys.] {_sys.}

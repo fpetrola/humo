@@ -1,0 +1,194 @@
+// Sys: primitivas de bajo nivel escritas en Humo directo
+class Sys {
+    static next  native { [run]{ <**>calc{<*>arg1 $arg2 [=]} }                [run]{ <..>[_sys.]result {<*>calc} } }
+    static add   native { [run]{ <**>calc{<*>arg1 [+] $arg2 [=]} }            [run]{ <..>[_sys.]result {<*>calc} } }
+    static rule  native { [run]{ <**>calc{<**>$arg1 $arg2 $arg3} }          [run]{ <*>calc } }
+    static put   native { [run]{ <..>$arg1 $arg2 [.] {<*>arg3} } }
+    static get   native { [run]{ <**>calc{<*>arg1 $arg2 [.]} }                [run]{ <..>[_sys.]result {<*>calc} } }
+    static send  native { [run]{ <**>calc{<*>arg1 [.] $arg2 [(] <*>closeargs} } [run]{ <*>calc } }
+    static plot  native { [run]{ <**>px{<*>arg1 [|] $arg2 [|] $arg3} } }
+    static frame native { [run]{ <**>fr{<*>arg1} } }
+}
+
+// Pen: dibuja puntos relativos a su origen
+class Pen {
+    prop ox, oy, color
+
+    method at(x, y) {
+        this.ox = x
+        this.oy = y
+    }
+
+    method dot(dx, dy) {
+        sys.plot(this.ox + dx, this.oy + dy, this.color)
+    }
+}
+
+// Sprite: clase base con posicion, direccion y color
+class Sprite {
+    prop x, y, dx, dy, paint
+
+    method init(x, y, dx, dy, paint) {
+        this.x = x
+        this.y = y
+        this.dx = dx
+        this.dy = dy
+        this.paint = paint
+    }
+
+    method step() {
+        sys.next(this.x, this.dx)
+        this.x = sys.result
+        sys.next(this.y, this.dy)
+        this.y = sys.result
+        if (this.x == 33) {
+            this.dx = L
+        }
+        if (this.x == 0) {
+            this.dx = R
+        }
+        if (this.y == 19) {
+            this.dy = U
+        }
+        if (this.y == 0) {
+            this.dy = D
+        }
+    }
+
+    method prepare() {
+        pen.at(this.x, this.y)
+        pen.color = this.paint
+    }
+}
+
+
+class Square extends Sprite {
+    method draw() {
+        this.prepare()
+        pen.dot(0, 0)
+        pen.dot(0, 4)
+        pen.dot(1, 0)
+        pen.dot(1, 4)
+        pen.dot(2, 0)
+        pen.dot(2, 4)
+        pen.dot(3, 0)
+        pen.dot(3, 4)
+        pen.dot(4, 0)
+        pen.dot(4, 4)
+        pen.dot(0, 1)
+        pen.dot(4, 1)
+        pen.dot(0, 2)
+        pen.dot(4, 2)
+        pen.dot(0, 3)
+        pen.dot(4, 3)
+    }
+}
+
+class Triangle extends Sprite {
+    method draw() {
+        this.prepare()
+        pen.dot(3, 0)
+        pen.dot(2, 1)
+        pen.dot(4, 1)
+        pen.dot(1, 2)
+        pen.dot(5, 2)
+        pen.dot(0, 3)
+        pen.dot(1, 3)
+        pen.dot(2, 3)
+        pen.dot(3, 3)
+        pen.dot(4, 3)
+        pen.dot(5, 3)
+        pen.dot(6, 3)
+    }
+}
+
+class Cross extends Sprite {
+    method draw() {
+        this.prepare()
+        pen.dot(2, 0)
+        pen.dot(2, 1)
+        pen.dot(2, 2)
+        pen.dot(2, 3)
+        pen.dot(2, 4)
+        pen.dot(0, 2)
+        pen.dot(1, 2)
+        pen.dot(3, 2)
+        pen.dot(4, 2)
+    }
+}
+
+// World: guarda las figuras y en cada cuadro llama draw y step
+class World {
+    prop n, going, count, idx, msg, tmp
+
+    method init() {
+        this.n = 0
+        this.going = yes
+        this.count = 0
+    }
+
+    method add(sprite) {
+        sys.put(item:, this.count, sprite)
+        sys.put(more:, this.count, yes)
+        sys.next(this.count, R)
+        this.count = sys.result
+    }
+
+    method forEach(message) {
+        this.msg = message
+        this.idx = 0
+        this.visit()
+    }
+
+    method visit() {
+        sys.get(more:, this.idx)
+        if (sys.result == yes) {
+            sys.get(item:, this.idx)
+            sys.send(sys.result, this.msg)
+            sys.next(this.idx, R)
+            this.idx = sys.result
+            this.visit()
+        }
+    }
+
+    method tick() {
+        sys.frame(this.n)
+        this.forEach(draw)
+        this.forEach(step)
+        sys.next(this.n, R)
+        this.n = sys.result
+        if (this.n == 40) {
+            this.going = no
+        }
+    }
+
+    method run() {
+        this.tick()
+        if (this.going == yes) {
+            this.run()
+        } else {
+            sys.frame(end)
+        }
+    }
+}
+
+main {
+    var sys = new Sys
+    var pen = new Pen
+    var box = new Square
+    var crate = new Square
+    var tent = new Triangle
+    var sun = new Cross
+    box.init(3, 2, R, D, red)
+    crate.init(20, 10, L, D, blue)
+    tent.init(10, 15, R, U, orange)
+    sun.init(30, 4, L, U, yellow)
+
+    var world = new World
+    world.init()
+    world.add(box)
+    world.add(crate)
+    world.add(tent)
+    world.add(sun)
+    world.run()
+}
