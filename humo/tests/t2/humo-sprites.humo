@@ -58,7 +58,26 @@
 
 $currentArg{0}
 $readArg{0}
-$parg{<**>arg}
+$parg{<**>narg}
+[comment] {argumentos pendientes de la proxima llamada, narg 1 a 6. Se copian a arg 1 a 6 al llamar}
+$narg1{}
+$narg2{}
+$narg3{}
+$narg4{}
+$narg5{}
+$narg6{}
+
+[comment] {pila de llamadas en construccion: permite llamadas dentro de los argumentos}
+$adep{0}
+[zc] {<**>zc:}
+[zn] {<**>zn:}
+[z1] {<**>z1:}
+[z2] {<**>z2:}
+[z3] {<**>z3:}
+[z4] {<**>z4:}
+[z5] {<**>z5:}
+[z6] {<**>z6:}
+
 
 var{$dovar}
 $dovar{<***>instance:name}
@@ -73,13 +92,52 @@ $dovar{<***>instance:name}
 [run]{<*>set_next_arg{<*>plusarg}}
 [run]{,{<...>$plusarg}}
 
-[run]{ init-args { [run]{<***>reset-args} <****>callee } }
+[run]{ init-args { [run]{<***>apush} [run]{<***>reset-args} <****>callee } }
 [run]{ end-args {  <***>set_next_arg } }
 
 [run]{){<**>closeargs}}
 
+$apush {
+    <**>axn{<*>adep .inc} <**>adep{<*>axn}
+    <..>[zc] $adep [.] {<**>callee}
+    <..>[zn] $adep [.] {<**>currentArg}
+    <..>[z1] $adep [.] {<**>narg1}
+    <..>[z2] $adep [.] {<**>narg2}
+    <..>[z3] $adep [.] {<**>narg3}
+    <..>[z4] $adep [.] {<**>narg4}
+    <..>[z5] $adep [.] {<**>narg5}
+    <..>[z6] $adep [.] {<**>narg6}
+}
+$apop {
+    <**>axv{<..>[zc] $adep [.]} <**>callee{<*>axv}
+    <**>axv{<..>[zn] $adep [.]} <**>currentArg{<*>axv}
+    <**>axv{<..>[z1] $adep [.]} <**>narg1{<*>axv}
+    <**>axv{<..>[z2] $adep [.]} <**>narg2{<*>axv}
+    <**>axv{<..>[z3] $adep [.]} <**>narg3{<*>axv}
+    <**>axv{<..>[z4] $adep [.]} <**>narg4{<*>axv}
+    <**>axv{<..>[z5] $adep [.]} <**>narg5{<*>axv}
+    <**>axv{<..>[z6] $adep [.]} <**>narg6{<*>axv}
+    <**>axn{<*>adep .dec} <**>adep{<*>axn}
+}
+$argcopy {
+    <**>ta1{<*>narg1}
+    <**>ta2{<*>narg2}
+    <**>ta3{<*>narg3}
+    <**>ta4{<*>narg4}
+    <**>ta5{<*>narg5}
+    <**>ta6{<*>narg6}
+    <**>arg1{<*>ta1}
+    <**>arg2{<*>ta2}
+    <**>arg3{<*>ta3}
+    <**>arg4{<*>ta4}
+    <**>arg5{<*>ta5}
+    <**>arg6{<*>ta6}
+}
+
 [run]{$closeargs{
     [run]{ <**>AAA { <*>callee _} }
+    [run]{ <*>argcopy }
+    [run]{ <*>apop }
     [run]{ <**>BBB { <*>AAA} }
 }}
 
